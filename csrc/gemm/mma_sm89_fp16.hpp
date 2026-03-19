@@ -8,10 +8,9 @@
 #  define CUTE_ARCH_MMA_F32_SM89_SUPPORTED
 #endif
 
-// F16 accumulator FP8 MMA is available with CUDA >= 12.4 (PTX ISA 8.4),
-// not just >= 12.8 as previously required. This fixes build failures for
-// users with CUDA 12.4-12.7 on Ada/Hopper GPUs.
-#if (__CUDACC_VER_MAJOR__ > 12) || (__CUDACC_VER_MAJOR__ == 12 && __CUDACC_VER_MINOR__ >= 4)
+// F16 accumulator FP8 MMA requires CUDA >= 12.8.
+// F32 accumulator variant (above) works with CUDA >= 12.4.
+#if (__CUDACC_VER_MAJOR__ > 12) || (__CUDACC_VER_MAJOR__ == 12 && __CUDACC_VER_MINOR__ >= 8)
 #  define CUTE_ARCH_MMA_F16_SM89_SUPPORTED
 #endif
 
