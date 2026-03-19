@@ -48,8 +48,8 @@ def get_device_arch():
 this_dir = Path(__file__).parent
 device_arch = get_device_arch()
 # Custom CUDA FP8 GEMM uses SM89 mma.sync instructions available on Ada (SM89)
-# and Hopper (SM90). Blackwell (SM100+) uses a different instruction set and
-# falls back to torch._scaled_mm which is well-optimized for SM100.
+# and Hopper (SM90). Blackwell requires a CUTLASS update for build compatibility
+# and falls back to torch._scaled_mm which is well-optimized for SM100/SM120.
 should_compile_fp8_fast_acc = device_arch in ["ada", "hopper"]
 if should_compile_fp8_fast_acc:
     subprocess.run(["git", "submodule", "update", "--init", "third_party/cutlass"], check=True)

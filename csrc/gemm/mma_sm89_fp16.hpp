@@ -15,8 +15,8 @@
 #endif
 
 // SM89 (Ada) and SM90 (Hopper) support mma.sync FP8 instructions.
-// SM100+ (Blackwell) uses a different instruction set (WGMMA) and must not
-// use these atoms — it falls back to torch._scaled_mm instead.
+// Blackwell (SM100/SM120) supports these instructions but requires an updated
+// CUTLASS version for build compatibility. Excluded until CUTLASS is updated.
 #if defined(__CUDA_ARCH__) && (__CUDA_ARCH__ >= 890) && (__CUDA_ARCH__ < 1000)
 #  if defined(CUTE_ARCH_MMA_F32_SM89_SUPPORTED)
 #    define CUTE_ARCH_MMA_F32_SM89_ENABLED
