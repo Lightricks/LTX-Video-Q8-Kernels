@@ -8,11 +8,17 @@
 #  define CUTE_ARCH_MMA_F32_SM89_SUPPORTED
 #endif
 
-#if (__CUDACC_VER_MAJOR__ > 12) || (__CUDACC_VER_MAJOR__ == 12 && __CUDACC_VER_MINOR__ >= 8)
+// F16 accumulator FP8 MMA is available with CUDA >= 12.4 (PTX ISA 8.4),
+// not just >= 12.8 as previously required. This fixes build failures for
+// users with CUDA 12.4-12.7 on Ada/Hopper GPUs.
+#if (__CUDACC_VER_MAJOR__ > 12) || (__CUDACC_VER_MAJOR__ == 12 && __CUDACC_VER_MINOR__ >= 4)
 #  define CUTE_ARCH_MMA_F16_SM89_SUPPORTED
 #endif
 
-#if defined(__CUDA_ARCH__) && (__CUDA_ARCH__ >= 890)
+// SM89 (Ada) and SM90 (Hopper) support mma.sync FP8 instructions.
+// SM100+ (Blackwell) uses a different instruction set (WGMMA) and must not
+// use these atoms — it falls back to torch._scaled_mm instead.
+#if defined(__CUDA_ARCH__) && (__CUDA_ARCH__ >= 890) && (__CUDA_ARCH__ < 1000)
 #  if defined(CUTE_ARCH_MMA_F32_SM89_SUPPORTED)
 #    define CUTE_ARCH_MMA_F32_SM89_ENABLED
 #  endif

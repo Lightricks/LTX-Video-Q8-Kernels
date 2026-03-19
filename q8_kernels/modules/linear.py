@@ -108,15 +108,16 @@ class FP8Linear(nn.Module):
         else:
             self.register_parameter("bias", None)
 
-    def forward(self, x, x_scales=None, out_dtype=None):
+    def forward(self, x, x_scales=None, use_hadamard_override=None, out_dtype=None):
         if out_dtype is None:
             out_dtype = x.dtype
+        use_had = use_hadamard_override if use_hadamard_override is not None else self.use_hadamard
         return fp8_linear_func(
             x,
             self.weight.data,
             self.bias.data if self.bias is not None else None,
             out_dtype,
-            self.use_hadamard,
+            use_had,
         )
 
     @classmethod
@@ -130,14 +131,14 @@ class FP8Linear(nn.Module):
         )
         if use_hadamard:
             w_fp8, _ = quantize_hadamard(
-                linear.weight.data.cuda().to(torch.bfloat16), torch.torch.float8_e4m3fn
+                linear.weight.data.cuda().to(torch.bfloat16), torch.float8_e4m3fn
             )
         else:
             w_fp8 = linear.weight.data.to(torch.float8_e4m3fn)
         layer.weight.data = w_fp8
         if linear.bias is not None:
             if IS_FP8_FAST_ACC_AVAILABLE:
-                layer.bias.data = linear.bias.data.to(torch.torch.float32)
+                layer.bias.data = linear.bias.data.to(torch.float32)
             else:
                 layer.bias.data = linear.bias.data.to(torch.bfloat16)
         return layer

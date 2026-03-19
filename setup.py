@@ -21,6 +21,7 @@ ext_modules = []
 generator_flag = []
 cc_flag = []
 cc_flag.append("--gpu-architecture=native")
+cc_flag.append("--allow-unsupported-compiler")
 
 def get_cuda_bare_metal_version(cuda_dir):
     raw_output = subprocess.check_output([cuda_dir + "/bin/nvcc", "-V"], universal_newlines=True)
@@ -36,15 +37,20 @@ def get_device_arch():
         return "ampere"
     if major == 8 and minor == 9:
         return "ada"
-    if major == 9 and minor == 0:
+    if major == 9:
         return "hopper"
-    if major == 12:
+    if major >= 10:
         return "blackwell"
-    raise NotImplementedError("Not supported gpu!")
-    
+    raise NotImplementedError(
+        f"Not supported gpu! (compute capability {major}.{minor})"
+    )
+
 this_dir = Path(__file__).parent
 device_arch = get_device_arch()
-should_compile_fp8_fast_acc = device_arch in ["ada", "blackwell"]
+# Custom CUDA FP8 GEMM uses SM89 mma.sync instructions available on Ada (SM89)
+# and Hopper (SM90). Blackwell (SM100+) uses a different instruction set and
+# falls back to torch._scaled_mm which is well-optimized for SM100.
+should_compile_fp8_fast_acc = device_arch in ["ada", "hopper"]
 if should_compile_fp8_fast_acc:
     subprocess.run(["git", "submodule", "update", "--init", "third_party/cutlass"], check=True)
 
