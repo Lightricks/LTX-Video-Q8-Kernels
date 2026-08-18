@@ -19,7 +19,7 @@ system_name = platform.system()
 
 ext_modules = []
 generator_flag = []
-cc_flag = []
+cc_flag = ["-Xcompiler", "/permissive-"]
 cc_flag.append("--gpu-architecture=native")
 
 def get_cuda_bare_metal_version(cuda_dir):
